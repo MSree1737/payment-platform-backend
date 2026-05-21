@@ -1,0 +1,6 @@
+docker run -p 8080:8080 \
+-e DB_URL="jdbc:postgresql://ep-xxxxx.us-east-1.aws.neon.tech/payment_platform_db?sslmode=require" \
+-e DB_USERNAME="neondb_owner" \
+-e DB_PASSWORD="npg_Zux8dMo5mNTg" \
+-e JWT_SECRET="PAYMENT_PLATFORM_SUPER_SECRET_KEY_2026" \
+payment-platform-backend
