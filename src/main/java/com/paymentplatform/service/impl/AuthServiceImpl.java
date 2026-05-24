@@ -9,6 +9,7 @@ import com.paymentplatform.repository.UserRepository;
 import com.paymentplatform.security.JwtService;
 import com.paymentplatform.service.AuthService;
 
+import com.paymentplatform.service.WalletService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
@@ -35,6 +36,7 @@ public class AuthServiceImpl implements AuthService {
     private final JwtService jwtService;
 
     private final AuthenticationManager authenticationManager;
+    private final WalletService walletService;
 
     @Override
     public AuthResponse register(RegisterRequest request) {
@@ -65,16 +67,19 @@ public class AuthServiceImpl implements AuthService {
                 .build();
 
         // SAVE USER
-        userRepository.save(user);
+        var savedUser = userRepository.save(user);
+
+        // CREATE WALLET
+        walletService.createWallet(savedUser);
 
         log.info("User registered successfully with email: {}",
-                user.getEmail());
+                savedUser.getEmail());
 
         // BUILD SPRING SECURITY USER
         UserDetails userDetails = User.builder()
-                .username(user.getEmail())
-                .password(user.getPassword())
-                .roles(user.getRole().name())
+                .username(savedUser.getEmail())
+                .password(savedUser.getPassword())
+                .roles(savedUser.getRole().name())
                 .build();
 
         // GENERATE JWT TOKEN
@@ -83,8 +88,8 @@ public class AuthServiceImpl implements AuthService {
         // RETURN RESPONSE
         return AuthResponse.builder()
                 .token(jwtToken)
-                .role(user.getRole().name())
-                .email(user.getEmail())
+                .role(savedUser.getRole().name())
+                .email(savedUser.getEmail())
                 .build();
     }
 

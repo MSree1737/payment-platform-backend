@@ -120,4 +120,35 @@ public class GlobalExceptionHandler {
                 HttpStatus.INTERNAL_SERVER_ERROR
         );
     }
+    @ExceptionHandler(
+            WalletFrozenException.class
+    )
+    public ResponseEntity<?> handleWalletFrozen(
+            WalletFrozenException ex
+    ) {
+
+        return ResponseEntity
+                .status(HttpStatus.FORBIDDEN)
+                .body(Map.of(
+                        "success", false,
+                        "message", ex.getMessage()
+                ));
+    }
+    @ExceptionHandler(
+            InsufficientBalanceException.class
+    )
+    public ResponseEntity<?> handleInsufficientBalance(
+            InsufficientBalanceException ex
+    ) {
+
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(Map.of(
+                        "success", false,
+                        "message", ex.getMessage(),
+                        "timestamp", LocalDateTime.now()
+                ));
+    }
+
+
 }
